@@ -1,12 +1,307 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=html%E6%95%99%E6%9D%90/index.html">
-  <title>《信息系统分析与设计》数字教材</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Workflow 解剖</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* 设计：冷灰工程纸底 + 三色枝干逻辑图；根节点双主题反转；<820px 折成缩进大纲 */
+  :root{
+    color-scheme: light;
+    --bg:#edf1f4;
+    --dot:#d5dde4;
+    --surface:#ffffff;
+    --surface-2:#f4f7f9;
+    --ink:#172029;
+    --muted:#5c6a77;
+    --line:#d9e1e8;
+    --root-bg:#17222c;
+    --root-fg:#eef4f8;
+    --flow:#1d4ed8;
+    --principle:#0b7a70;
+    --extra:#9a5b00;
+    --shadow:0 1px 2px rgba(15,25,35,.05), 0 18px 40px -28px rgba(15,25,35,.35);
+    --sans:"Segoe UI",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme: dark;
+      --bg:#0f1418;
+      --dot:#1c242b;
+      --surface:#171d23;
+      --surface-2:#12181d;
+      --ink:#e6edf3;
+      --muted:#94a1ad;
+      --line:#28323b;
+      --root-bg:#e6edf3;
+      --root-fg:#10161b;
+      --flow:#7fa7ff;
+      --principle:#4fd1c5;
+      --extra:#e3ad62;
+      --shadow:0 1px 2px rgba(0,0,0,.35), 0 20px 50px -30px rgba(0,0,0,.8);
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --bg:#0f1418;
+    --dot:#1c242b;
+    --surface:#171d23;
+    --surface-2:#12181d;
+    --ink:#e6edf3;
+    --muted:#94a1ad;
+    --line:#28323b;
+    --root-bg:#e6edf3;
+    --root-fg:#10161b;
+    --flow:#7fa7ff;
+    --principle:#4fd1c5;
+    --extra:#e3ad62;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 20px 50px -30px rgba(0,0,0,.8);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background-color:var(--bg);
+    background-image:radial-gradient(var(--dot) 1px, transparent 1.1px);
+    background-size:22px 22px;
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:14px;
+    line-height:1.6;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+    padding-block:0 64px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(28px,4vw,46px)}
+  .hero{padding-top:clamp(40px,7vw,76px)}
+  .kicker{margin:0;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  h1{margin:14px 0 0;font-size:clamp(34px,5vw,54px);line-height:1.06;letter-spacing:-.025em;font-weight:800;text-wrap:balance}
+  .lede{max-width:64ch;margin:16px 0 0;font-size:15px;line-height:1.8;color:var(--muted)}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .map{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3.2vw,36px);box-shadow:var(--shadow)}
+  .map-head{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .map-no{flex:0 0 auto;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:6px 9px;margin-top:4px}
+  .map-title{min-width:0}
+  .map-title h2{margin:0;font-size:clamp(23px,3vw,30px);line-height:1.15;letter-spacing:-.015em;font-weight:800}
+  .map-title p{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--muted);max-width:56ch}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+  .tags span{font-size:11px;color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .formula{margin:18px 0 0;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;background:var(--surface-2);font-size:12px;line-height:1.7;color:var(--muted)}
+  .formula b{font-weight:700;color:var(--ink);margin-right:8px;letter-spacing:.05em}
+  .map-body{position:relative;margin-top:clamp(22px,3vw,32px)}
+  .wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .tree{display:flex;align-items:center;gap:clamp(40px,6vw,76px)}
+  .root{flex:0 0 auto;width:200px;background:var(--root-bg);color:var(--root-fg);border-radius:14px;padding:18px 16px;text-align:center;box-shadow:var(--shadow)}
+  .root .rt{display:block;font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.25;text-wrap:balance}
+  .root .rs{display:block;margin-top:6px;font-size:10px;letter-spacing:.06em;opacity:.72;font-weight:600}
+  .branches{display:flex;flex-direction:column;gap:clamp(30px,4vw,46px);flex:1 1 auto;min-width:0}
+  .branch{display:flex;align-items:center;gap:clamp(28px,4vw,52px)}
+  .b-flow{--c:var(--flow)}
+  .b-principle{--c:var(--principle)}
+  .b-extra{--c:var(--extra)}
+  .bnode{flex:0 0 auto;width:118px;text-align:center;font-size:13.5px;font-weight:700;letter-spacing:.02em;padding:10px 6px;border-radius:10px;color:var(--c);background:color-mix(in srgb,var(--c) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+  .leaves{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .leaf{width:clamp(248px,27vw,308px);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:7px 12px 8px;transition:border-color .15s ease}
+  .leaf:hover{border-color:color-mix(in srgb,var(--c) 40%,var(--line))}
+  .lt{display:block;font-size:12.5px;font-weight:700;line-height:1.35;color:var(--ink)}
+  .ld{display:block;margin-top:2px;font-size:11px;line-height:1.5;color:var(--muted)}
+  .io{margin:clamp(18px,3vw,26px) 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:12px;line-height:1.8;color:var(--muted)}
+  .io b{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin-right:7px}
+  .io .arw{margin:0 7px}
+  .foot{padding:0 2px;font-size:12px;line-height:1.8;color:var(--muted);max-width:78ch}
+  @media (max-width:819px){
+    .tags{margin-left:0}
+    .tree{display:block}
+    .root{width:100%;text-align:left;padding:14px 16px}
+    .root .rs{margin-top:3px}
+    .branches{display:block;margin-top:14px}
+    .branch{display:block;margin-top:18px;padding-left:14px;border-left:2px solid color-mix(in srgb,var(--c) 45%,transparent)}
+    .bnode{display:inline-block;width:auto;margin-bottom:10px}
+    .leaves{padding-left:12px;border-left:1px dashed var(--line)}
+    .leaf{width:auto}
+    .wires{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  @media print{
+    body{background:#fff;padding:0}
+    .map{box-shadow:none;break-inside:avoid}
+    .wrap{gap:24px}
+  }
+</style>
 </head>
 <body>
-  <p>正在打开数字教材；如果没有自动跳转，请<a href="html%E6%95%99%E6%9D%90/index.html">点击这里</a>。</p>
+
+<div class="wrap">
+  <header class="hero">
+    <p class="kicker">Production Agentic Workflow · 2026</p>
+    <h1>两张思维导图</h1>
+    <p class="lede">Claygent 与 ServiceNow AI Agents 的工作流程与原理。一个把研究 agent 塞进表格做大规模扇出，一个把 agent 塞进企业流程引擎做受控执行。骨架相同：确定性流程拥有控制流，LLM 只是其中一步。</p>
+    <div class="legend" aria-label="颜色图例">
+      <span><i style="background:var(--flow)"></i>工作流程</span>
+      <span><i style="background:var(--principle)"></i>原理</span>
+      <span><i style="background:var(--extra)"></i>落地约束 / 平台组件</span>
+    </div>
+  </header>
+
+  <article class="map" aria-labelledby="map1">
+    <header class="map-head">
+      <span class="map-no">01</span>
+      <div class="map-title">
+        <h2 id="map1">Claygent</h2>
+        <p>Clay 的表格内研究 Agent。研究被拆成可按行计量、可重试的步骤。</p>
+      </div>
+      <div class="tags"><span>GTM 数据富化</span><span>行级并行</span><span>credits 计费</span></div>
+    </header>
+    <p class="formula"><b>骨架</b>表格（控制流） × LLM（推理） × 公开网页（接地） × credits（预算）</p>
+    <div class="map-body">
+      <svg class="wires" aria-hidden="true"></svg>
+      <div class="tree">
+        <div class="root"><span class="rt">Claygent</span><span class="rs">Clay · GTM 数据平台</span></div>
+        <div class="branches">
+          <div class="branch b-flow">
+            <div class="bnode">工作流程</div>
+            <ul class="leaves">
+              <li class="leaf"><span class="lt">① 建列</span><span class="ld">prompt + 模板变量（公司名 / 域名 / 链接）</span></li>
+              <li class="leaf"><span class="lt">② 逐行扇出</span><span class="ld">一行一个独立任务，批量并发</span></li>
+              <li class="leaf"><span class="lt">③ 执行循环</span><span class="ld">搜索 → 打开页面 → 读取 → 推理</span></li>
+              <li class="leaf"><span class="lt">④ 结构化回写</span><span class="ld">文本或 JSON 落进单元格</span></li>
+              <li class="leaf"><span class="lt">⑤ 校验</span><span class="ld">复核列 / 二次验证 / 交叉核对</span></li>
+              <li class="leaf"><span class="lt">⑥ 消费</span><span class="ld">推 CRM、导出、触发下游</span></li>
+            </ul>
+          </div>
+          <div class="branch b-principle">
+            <div class="bnode">原理</div>
+            <ul class="leaves">
+              <li class="leaf"><span class="lt">控制流归表格</span><span class="ld">LLM 只是流程里的一步，不是流程本身</span></li>
+              <li class="leaf"><span class="lt">行级隔离</span><span class="ld">天然幂等、可重试、可计量</span></li>
+              <li class="leaf"><span class="lt">工具面</span><span class="ld">网页搜索 + 页面浏览 + 上百家数据源</span></li>
+              <li class="leaf"><span class="lt">成本模型</span><span class="ld">credits / 行·次，可接自有模型 key</span></li>
+              <li class="leaf"><span class="lt">接地</span><span class="ld">公开网页，无企业权限体系</span></li>
+              <li class="leaf"><span class="lt">失败模式</span><span class="ld">幻觉；「找不到」常被当成「不存在」</span></li>
+            </ul>
+          </div>
+          <div class="branch b-extra">
+            <div class="bnode">落地约束</div>
+            <ul class="leaves">
+              <li class="leaf"><span class="lt">预算上限</span><span class="ld">宽 prompt 与重试都会烧 credits</span></li>
+              <li class="leaf"><span class="lt">假阴性</span><span class="ld">找不到的字段被写成「无」</span></li>
+              <li class="leaf"><span class="lt">验证列</span><span class="ld">进 CRM 前必须抽样复核</span></li>
+              <li class="leaf"><span class="lt">去重缓存</span><span class="ld">同域名 / 同实体只研究一次</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="io"><b>输入</b>表格行（公司 / 域名 / 链接）<span class="arw">→</span><b>输出</b>结构化单元格 → CRM / 下游自动化</p>
+  </article>
+
+  <article class="map" aria-labelledby="map2">
+    <header class="map-head">
+      <span class="map-no">02</span>
+      <div class="map-title">
+        <h2 id="map2">ServiceNow AI Agents</h2>
+        <p>Now Platform 上的受治理 Agent。执行被关进确定性流程与权限边界。</p>
+      </div>
+      <div class="tags"><span>ITSM · CSM · HRSD</span><span>多 agent 编排</span><span>合规审计</span></div>
+    </header>
+    <p class="formula"><b>骨架</b>流程引擎（控制流） × Agents（推理 + 动作） × 系统 of record（接地） × ACL / 审计（治理）</p>
+    <div class="map-body">
+      <svg class="wires" aria-hidden="true"></svg>
+      <div class="tree">
+        <div class="root"><span class="rt">ServiceNow AI Agents</span><span class="rs">Now Platform · 企业服务</span></div>
+        <div class="branches">
+          <div class="branch b-flow">
+            <div class="bnode">工作流程</div>
+            <ul class="leaves">
+              <li class="leaf"><span class="lt">① 触发</span><span class="ld">工单 / 事件 / 请求进入平台</span></li>
+              <li class="leaf"><span class="lt">② 接单分派</span><span class="ld">Orchestrator 按确定性流程派活</span></li>
+              <li class="leaf"><span class="lt">③ Agent 执行</span><span class="ld">推理 → 调工具（flow / 脚本 / KB / CMDB）</span></li>
+              <li class="leaf"><span class="lt">④ 交接</span><span class="ld">agent ↔ agent；卡住升级给人</span></li>
+              <li class="leaf"><span class="lt">⑤ 落库</span><span class="ld">更新工单 / CMDB，全程留痕</span></li>
+              <li class="leaf"><span class="lt">⑥ 监控</span><span class="ld">Control Tower 看清单、性能、合规</span></li>
+            </ul>
+          </div>
+          <div class="branch b-principle">
+            <div class="bnode">原理</div>
+            <ul class="leaves">
+              <li class="leaf"><span class="lt">三种原语</span><span class="ld">AI Agents / agentic workflows / Orchestrator 分工</span></li>
+              <li class="leaf"><span class="lt">控制流归引擎</span><span class="ld">LLM 不拥有流程，只负责步骤</span></li>
+              <li class="leaf"><span class="lt">接地</span><span class="ld">系统 of record（CMDB / KB），受 ACL 约束</span></li>
+              <li class="leaf"><span class="lt">治理内建</span><span class="ld">权限、域隔离、审计、合规</span></li>
+              <li class="leaf"><span class="lt">生态</span><span class="ld">AI Agent Fabric 接第三方 agent</span></li>
+              <li class="leaf"><span class="lt">计费</span><span class="ld">consumption，按工作量核算</span></li>
+            </ul>
+          </div>
+          <div class="branch b-extra">
+            <div class="bnode">平台组件</div>
+            <ul class="leaves">
+              <li class="leaf"><span class="lt">AI Agent Studio</span><span class="ld">低代码定义角色 / 工具 / 护栏</span></li>
+              <li class="leaf"><span class="lt">AI Agent Orchestrator</span><span class="ld">多 agent + 人协同处理同一 work item</span></li>
+              <li class="leaf"><span class="lt">AI Agent Fabric</span><span class="ld">第三方 agent 接入控制面</span></li>
+              <li class="leaf"><span class="lt">AI Control Tower</span><span class="ld">清单 / 监控 / 合规</span></li>
+              <li class="leaf"><span class="lt">Moveworks</span><span class="ld">对话式入口（2025 收购）</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="io"><b>输入</b>工单 / 事件 / 请求<span class="arw">→</span><b>输出</b>已更新的记录 + 审计轨迹</p>
+  </article>
+
+  <footer class="foot">资料整理自公开信息，知识截止 2026-05。两家产品均为月更节奏，具体形态与计费可能已变。</footer>
+</div>
+<script>
+(function(){
+  var MQ = window.matchMedia('(max-width: 819px)');
+  var bodies = Array.prototype.slice.call(document.querySelectorAll('.map-body'));
+  function rel(el, base){
+    var r = el.getBoundingClientRect(), b = base.getBoundingClientRect();
+    return { left: r.left - b.left, right: r.right - b.left, cy: r.top - b.top + r.height / 2 };
+  }
+  function curve(a, b){
+    var dx = Math.max(20, (b.left - a.right) * 0.5);
+    return 'M' + a.right.toFixed(1) + ',' + a.cy.toFixed(1) +
+      ' C' + (a.right + dx).toFixed(1) + ',' + a.cy.toFixed(1) +
+      ' ' + (b.left - dx).toFixed(1) + ',' + b.cy.toFixed(1) +
+      ' ' + b.left.toFixed(1) + ',' + b.cy.toFixed(1);
+  }
+  function draw(body){
+    var svg = body.querySelector('.wires');
+    var tree = body.querySelector('.tree');
+    if(!svg || !tree) return;
+    if(MQ.matches){ svg.innerHTML = ''; return; }
+    var tb = tree.getBoundingClientRect();
+    svg.setAttribute('viewBox', '0 0 ' + Math.ceil(tb.width) + ' ' + Math.ceil(tb.height));
+    var root = body.querySelector('.root');
+    var rr = rel(root, tree);
+    var out = '';
+    Array.prototype.forEach.call(body.querySelectorAll('.branch'), function(br){
+      var bn = br.querySelector('.bnode');
+      var c = getComputedStyle(bn).color || 'currentColor';
+      var brr = rel(bn, tree);
+      out += '<path d="' + curve(rr, brr) + '" stroke="' + c + '" stroke-width="1.8" stroke-opacity="0.9"/>';
+      Array.prototype.forEach.call(br.querySelectorAll('.leaves > .leaf'), function(leaf){
+        var lr = rel(leaf, tree);
+        out += '<path d="' + curve(brr, lr) + '" stroke="' + c + '" stroke-width="1.2" stroke-opacity="0.35"/>';
+      });
+    });
+    svg.innerHTML = '<g fill="none" stroke-linecap="round">' + out + '</g>';
+  }
+  function all(){ bodies.forEach(draw); }
+  var t;
+  window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(all, 120); });
+  try{ MQ.addEventListener('change', all); }catch(e){}
+  try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', all); }catch(e){}
+  try{ new MutationObserver(all).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); }catch(e){}
+  window.addEventListener('load', all);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+  all();
+})();
+</script>
+
 </body>
 </html>
